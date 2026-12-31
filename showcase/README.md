@@ -31,14 +31,16 @@ The music changes over on a half bar when the line reaches the next word. The so
 
 ## Tests
 
-`python3 tests/all.py build/segwave-showcase.gbc` runs all of them on both consoles in Press Any's emulator, as the tests in `../tests` do. It also runs each one with a fault planted in it, which has to be found. Run alone, each takes the ROM first and `dmg` for the original Game Boy.
+`python3 tests/all.py build/segwave-showcase.gbc` runs all of them on both consoles in Press Any's emulator, as the tests in `../tests` do. It also runs each one with a fault planted in it, which has to be found. Run alone, each takes the ROM first and `dmg` for the original Game Boy. The setup is in [the main README](../README.md#setup-for-the-tests).
+
+A check that passed on the same ROM isn't run again. After a change to Press Any, SameBoy, clang, or RGBDS, empty `~/.cache/segwave` and run `python3 tests/all.py build/segwave-showcase.gbc again` in this folder, which runs the 82 checks and the 13 planted faults again.
 
 - `python3 tests/look.py ROM WORD [left]` plays a word and compares each whole frame with the picture worked out from the drawing. With `any=SEED` in place of the word, somebody presses anything at any moment.
 - `python3 tests/sound.py ROM` listens to the cartridge play itself. No hush may be longer than a third of a second, except at the full stop, where nothing may sound.
 - `python3 tests/hear.py ROM WORD` reaches a word from both sides at different moments, some with a noise over the change. The new music has to write the same sound registers on the same frames each time.
 - `python3 tests/change.py ROM WORD` plays a word at random and checks that each change comes on its boundary, and the noise, question, fanfare, and ending within two frames of what asked for them.
 - `python3 tests/corners.py ROM` holds back an ending with noises, and leaves in the middle of a fanfare.
-- `python3 tests/film.py ROM OUT.mp4` films somebody who plays through every word, with the sound and the buttons.
+- `python3 tests/film.py ROM OUT.mp4` films somebody who plays through every word, with the sound and the buttons. It needs ffmpeg.
 
 The cartridge has run only in the emulator, never on a console.
 
