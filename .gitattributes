@@ -1,0 +1,2 @@
+# The checks compare bytes, so no system may change a line's end.
+* -text

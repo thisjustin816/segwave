@@ -1,0 +1,17 @@
+{
+  "segwave-hugedriver": {"offset": 8330, "version": "0.2", "hUGEDriver": true, "sha256": "964b9d0b63bd6d900f361f0fb16f37fdb697d218dad5c7337ec78167c671357a"},
+  "segwave-hugedriver-size": {"offset": 8333, "version": "0.2", "hUGEDriver": true, "sha256": "64a70d58f4bf08e3674a8832a1ff858a870b32129c041104b2c9d2d73c4c6ef5"},
+  "segwave-hugedriver-speed": {"offset": 8346, "version": "0.2", "hUGEDriver": true, "sha256": "580d7496166ca88fa3bf15eb856dce1664ab7168d2c9e647434959a55ea46bf5"},
+  "segwave-alone": {"offset": 646, "version": "0.2", "hUGEDriver": false, "sha256": "414570594e36cd3342f7ff3bee897a2be62cdf75e45f18bfec343ac76ddb289c"},
+  "segwave-alone-library": {"offset": 646, "version": "0.2", "hUGEDriver": false, "sha256": "414570594e36cd3342f7ff3bee897a2be62cdf75e45f18bfec343ac76ddb289c"},
+  "segwave-alone-bank-2": {"offset": 32797, "version": "0.2", "hUGEDriver": false, "sha256": "843a54564cb3016bc5c0ee9f6f28c3944bf7e3a7c7307bd0d26837e5002c6d0b"},
+  "driver-alone": {"offset": 535, "version": "0.2", "hUGEDriver": false, "sha256": "fb2a045ec8a29de0d892d64fe257a1539293955b31b8611f9619b54b379bca12"},
+  "band": {"offset": 5161, "version": "0.2", "hUGEDriver": false, "sha256": "c5360645c37275a2a1b27536357b455120513d8b5720321caaa6f0db9a77af8a"},
+  "moments-alone": {"offset": 840, "version": "0.2", "hUGEDriver": false, "sha256": "15c5ee9529d83fbe77713f5477f26d0c91a8096f9313fd92c7d23a73c3a6e894"},
+  "moments-driver": {"offset": 1167, "version": "0.2", "hUGEDriver": false, "sha256": "91d35b3cab53b06fce440e4826c190deaffcaf82e6de67b2ed1b58bdeb98772f"},
+  "moments-scheduler": {"offset": 945, "version": "0.2", "hUGEDriver": false, "sha256": "fdd8a5bee0c1741c359ada6654657d20a70d232ed382b4f5827cc10fc0c54160"},
+  "unmarked-hugedriver-size": {"offset": null, "version": null, "hUGEDriver": true, "sha256": "ccb28240aac797be8c48e27ad73e5009a99ac0d6ae4fc9ca6396e0e01e7892d7"},
+  "unmarked-hugedriver-speed": {"offset": null, "version": null, "hUGEDriver": true, "sha256": "f3435b780d37d7b5783dca9a38c9a85bf2b92a740f2337664a9d6e5df461b212"},
+  "hugedriver-only-size": {"offset": null, "version": null, "hUGEDriver": true, "sha256": "8edebe3b83ec42cf56dffe71d913097bb8df7e77ae057e02b20ee1caad91a5f9"},
+  "hugedriver-only-speed": {"offset": null, "version": null, "hUGEDriver": true, "sha256": "8edebe3b83ec42cf56dffe71d913097bb8df7e77ae057e02b20ee1caad91a5f9"}
+}
