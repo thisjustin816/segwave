@@ -33,6 +33,8 @@ The music changes over on a half bar when the line reaches the next word. The so
 
 `python3 tests/all.py build/segwave-showcase.gbc` runs all of them on both consoles in Press Any's emulator, as the tests in `../tests` do. It also runs each one with a fault planted in it, which has to be found. Run alone, each takes the ROM first and `dmg` for the original Game Boy. The setup is in [the main README](../README.md#setup-for-the-tests).
 
+A check that passed on the same ROM isn't run again. After a change to Press Any, SameBoy, clang, or RGBDS, empty `~/.cache/segwave` and run `python3 tests/all.py build/segwave-showcase.gbc again` in this folder, which runs the 82 checks and the 13 planted faults again.
+
 - `python3 tests/look.py ROM WORD [left]` plays a word and compares each whole frame with the picture worked out from the drawing. With `any=SEED` in place of the word, somebody presses anything at any moment.
 - `python3 tests/sound.py ROM` listens to the cartridge play itself. No hush may be longer than a third of a second, except at the full stop, where nothing may sound.
 - `python3 tests/hear.py ROM WORD` reaches a word from both sides at different moments, some with a noise over the change. The new music has to write the same sound registers on the same frames each time.
