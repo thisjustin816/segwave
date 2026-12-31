@@ -7,7 +7,7 @@ The MIT license in `LICENSE` covers what was written for SegWave. It doesn't cov
 | Part | Where | Terms |
 | --- | --- | --- |
 | [hUGEDriver](https://github.com/SuperDisk/hUGEDriver) at commit `d6863d2` | `vendor/hUGEDriver`, except `README.md`, `build.sh`, and `SHA256SUMS` | "hUGETracker and hUGEDriver are dedicated to the public domain", says its README |
-| `hardware.inc`, as hUGEDriver ships it | `vendor/hUGEDriver/include` | Comes with hUGEDriver. The credits at the top of the file name its authors |
+| [hardware.inc](https://github.com/gbdev/hardware.inc) 4.7.1, as hUGEDriver ships it | `vendor/hUGEDriver/include` | CC0 1.0, in its repository's `LICENSE`. The credits at the top of the file name its authors |
 | GBDK-2020 4.5.0's library, linked into the ROMs | `tests/marker/roms` | GPL version 2 with an exception for programs that link it, in GBDK's `licenses/LICENSE_GPLV2_LE` |
 
 `tests/test_marker.py` recognizes hUGEDriver in a ROM by two byte patterns that [gbtoolsid](https://github.com/bbbbbr/gbtoolsid) uses. gbtoolsid is in the public domain.
