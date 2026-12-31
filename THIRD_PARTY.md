@@ -16,6 +16,8 @@ The MIT license in `LICENSE` covers what was written for SegWave. It doesn't cov
 
 The emulator tests build [Press Any](https://github.com/thisjustin816/press-any)'s emulator (Apache 2.0) and the [SameBoy](https://github.com/LIJI32/SameBoy) inside it (Expat license) from a checkout named in `SEGWAVE_PRESS_ANY`. Nothing of either is included, and neither are SameBoy's boot ROMs, which the tests build from its source.
 
-## Music
+## Music and art
 
-The tunes in `example` and the band's styles, rhythms, and phrases were written for SegWave. No recordings and no other game's music are in them.
+The tunes in `example`, the showcase's songs, and the band's styles, rhythms, and phrases were written for SegWave. No recordings and no other game's music are in them.
+
+The showcase's words and pictures were made for it too. The scripts in `showcase/art` draw them, without a font or a picture from anywhere else.
