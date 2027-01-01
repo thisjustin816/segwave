@@ -16,9 +16,10 @@ It has run only in emulators so far, in the two examples here and in test builds
 
 ## Scheduler
 
-The music has up to eight parts that can change, such as the melody, the volume of a layer, how busy the drums are, or the key. Each part has a number, and the game decides what the numbers mean.
+The music has up to eight parts that can change, such as the melody, the volume of a layer, how busy the drums are, or the key. Each part has a number starting at zero, and the game decides what the numbers mean. The default supports two parts. For the following three-part example, set `#define SEGWAVE_PARTS 3u` and `#define SEGWAVE_FADES 4u` (the bit for `LAYER`) in `segwave_config.h`. Part indices must be less than `SEGWAVE_PARTS`; they are not bounds-checked, and an out-of-range index can overwrite other memory.
 
 ```c
+enum { MELODY, DRUMS, LAYER };
 segwave_ask(MELODY, 2, SEGWAVE_PHRASE);   /* melody 2 from the next phrase */
 segwave_ask(DRUMS, 1, SEGWAVE_BAR);       /* fuller drums from the next bar */
 segwave_near(LAYER, distance);            /* louder as the number gets smaller */
@@ -153,7 +154,7 @@ Every ROM with SegWave has eight bytes that name it and its version. [docs/marke
 
 Both build a ROM for the original Game Boy and the Color, and all their music is original.
 
-- `make -C example GBDK_HOME=/opt/gbdk/` uses the hUGEDriver port. A changes the melody after a fill, left and right walk to a harp that is the layer, B plays a jingle, and START plays a sound effect.
+- `make -C example GBDK_HOME=/opt/gbdk/` uses the hUGEDriver port. A changes the melody at the next bar, SELECT changes it at the next phrase (after a fill when there is enough lead time), left and right walk to a harp that is the layer, B plays a jingle, and START plays a sound effect.
 - `make -C example/band GBDK_HOME=/opt/gbdk/` uses the band. Up and down bring its voices in and out, A changes the style at the next phrase, B changes it at the next bar, and START plays a sound effect. Left and right are two events, and SELECT ends the music with a last phrase or starts it again.
 
 [showcase/README.md](showcase/README.md) describes a third ROM: a cartridge to play, where the music follows a bouncing ball.
