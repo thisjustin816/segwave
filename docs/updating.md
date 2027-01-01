@@ -27,7 +27,7 @@ python3 vendor/segwave/segwave_pin.py update ../segwave COMMIT
 
 `COMMIT` is the new release or commit. Put the new SHA-256 into the build, and test the game. An update replaces only the files that the lock names, and only if the copy passes the check before.
 
-A copy or an update that fails puts everything back. An update that is killed halfway leaves the folder `.segwave-update` in the copy, the build stops, and the same update run again finishes it. After a new copy that was killed, delete what it made and start over.
+A copy or an update that fails puts everything back. If that fails too, the tool's message says `stopped halfway`: run the same update again with the same commit, or delete what a new copy made and make it again. An update that is killed halfway leaves the folder `.segwave-update` in the copy, the build stops, and the same update run again finishes it. After a new copy that was killed, delete what it made too, and make it again.
 
 ## From 0.1 to 0.2
 

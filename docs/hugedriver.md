@@ -109,13 +109,13 @@ The fill is heard from its current row. So a pattern whose last 16 rows are the 
 
 ### Beats, bars, and phrases
 
-A beat, a bar, and a phrase are 4, 16, and 64 rows, and a pattern has 64 rows. The song above has a fast tempo of 2 frames a row, so its phrase is over in about two seconds. For other lengths, set `SEGWAVE_BEAT`, `SEGWAVE_BAR`, and `SEGWAVE_PHRASE`.
+A beat, a bar, and a phrase are 4, 16, and 64 rows, and a pattern has 64 rows. The song above has a fast tempo of 2 frames a row, so its phrase is over in about two seconds. For other lengths, set `SEGWAVE_BEAT`, `SEGWAVE_BAR`, and `SEGWAVE_PHRASE`, all three together. Each is a power of two less one, as [the guide](guide.md#the-step) explains: 7 for a beat of 8 rows. The port counts rows within a pattern, so a phrase has at most 64.
 
 Further parts are the game's own. `segwave_step()` runs inside the tick, so the game reads `segwave[part].now` after it.
 
 ## Jingles
 
-`CRITICAL { segwave_huge_jingle(&song, frames); }` plays a short song. Set `frames` to one more than the ticks that the song takes, because the last frame plays nothing of it. A song of one pattern at 4 frames a row takes 256 ticks, so the number is 257. The first song keeps counting unheard and comes back on the row it would have reached, with the latest melody and level. Every other part is then in force at once too, without waiting for its boundary. Keep a value that must not skip its wait, such as which music plays next, out of the parts.
+`CRITICAL { segwave_huge_jingle(&song, frames); }` plays a short song. Set `frames` to one more than the ticks that the song takes, because the last frame plays nothing of it. A song of one pattern at 4 frames a row takes 256 ticks, so the number is 257. The first song keeps counting unheard and comes back on the row it would have reached, with the latest melody and level. It starts again only where a row begins, so after the jingle there can be a silence shorter than one row. Every other part is then in force at once too, without waiting for its boundary. Keep a value that must not skip its wait, such as which music plays next, out of the parts.
 
 The first song's place is right if it has one tempo and plays its order from start to end. The port doesn't follow jumps, breaks, or tempo changes in the patterns.
 
