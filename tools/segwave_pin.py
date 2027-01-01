@@ -14,7 +14,7 @@ has passed, `new` replaces no file, and `update` replaces only what the lock nam
 killed halfway, or couldn't put everything back, run the same update again, or delete the new copy and start over.
 
 `new` and `update` print the SHA-256 of this file and the lock together. The game's build keeps it and compares it first, because neither
-file can vouch for itself. README.md has the lines for a Makefile.
+file can vouch for itself. docs/updating.md has the lines for a Makefile.
 """
 import hashlib, os, re, shutil, subprocess, sys
 from pathlib import Path

@@ -42,6 +42,4 @@ A check that passed on the same ROM isn't run again. After a change to Press Any
 - `python3 tests/corners.py ROM` holds back an ending with noises, and leaves in the middle of a fanfare.
 - `python3 tests/film.py ROM OUT.mp4` films somebody who plays through every word, with the sound and the buttons. It needs ffmpeg.
 
-The cartridge has run only in the emulator, never on a console.
-
 `turns/` is the test cartridge that showed a hUGETracker song and the band can take turns in one ROM.

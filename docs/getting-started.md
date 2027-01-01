@@ -26,8 +26,6 @@ make -C segwave/example/band
 
 `GBDK_HOME` needs the slash at its end. With GBDK already installed, leave out the first two lines and set `GBDK_HOME` to its folder. Git says that the clone has a detached HEAD, which is right for a fixed version.
 
-The code in that clone is the release's, and so is its README, which is older than these pages and has a sample that overwrites memory with the default settings. Read [the current pages](https://github.com/thisjustin816/segwave#readme) instead.
-
 The two ROMs are `segwave/example/build/segwave.gb` and `segwave/example/band/build/band.gb`. Each lists its buttons on the screen.
 
 | In `segwave.gb` | |
@@ -57,7 +55,7 @@ git init
 python3 ../segwave/tools/segwave_pin.py new vendor/segwave ../segwave v0.2 LICENSE src/segwave.c src/segwave.h src/segwave_version.h
 ```
 
-That copies SegWave into the game and writes down which version it is. The printed `SEGWAVE_PIN` is for [the build's own check](../README.md#adding-it-to-a-game), which can wait.
+That copies SegWave into the game and writes down which version it is. The printed `SEGWAVE_PIN` is for [the build's own check](updating.md#adding-it), which can wait.
 
 Save the game's settings for SegWave as `segwave_config.h`:
 

@@ -1,6 +1,31 @@
-# The copy in a game, and updates
+# Adding SegWave to a game, and updating it
 
-A game keeps a copy of the SegWave files it uses, pinned to one commit. [The README](../README.md#adding-it-to-a-game) has the command that makes the copy and the lines for a Makefile. This page says what they do and how to move to another version.
+A game keeps a copy of the SegWave files it uses, pinned to one commit, and its build checks that copy.
+
+## Adding it
+
+`tools/segwave_pin.py` makes the copy. In the game's Git repository, with a clone of SegWave beside it:
+
+```sh
+python3 ../segwave/tools/segwave_pin.py new vendor/segwave ../segwave v0.2 LICENSE src/segwave.c src/segwave.h src/segwave_version.h
+```
+
+That is the scheduler alone. The pages for [hUGEDriver](hugedriver.md#try-it-on-hugedrivers-own-song) and [the band](guide.md#band) have the same command with their files.
+
+The tool also prints a line for the game's Makefile, the first one below. With these lines, every build checks the copy first, offline, and stops if a file was changed, added, or lost:
+
+```make
+SEGWAVE_PIN := the SHA-256 that the tool printed
+
+check-segwave:
+	@cat vendor/segwave/segwave_pin.py vendor/segwave/segwave.lock | tr -d '\r' | python3 -I -c "import hashlib, sys; sys.exit(hashlib.sha256(sys.stdin.buffer.read()).hexdigest() != '$(SEGWAVE_PIN)' and 'vendor/segwave: the check or its lock is not the one that SEGWAVE_PIN names')"
+	@python3 -I vendor/segwave/segwave_pin.py
+
+$(OBJECTS): | check-segwave
+.PHONY: check-segwave
+```
+
+`$(OBJECTS)` is the game's own list of object files.
 
 ## What is in the copy
 

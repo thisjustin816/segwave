@@ -2,6 +2,8 @@
 
 [Getting started](getting-started.md) has a whole game with the scheduler in it. This page is for what comes after that: what each part does, where its calls go, and what to check.
 
+The scheduler doesn't replace a music driver. The driver plays the notes of a song, and the scheduler decides when a part of that song changes. [The hUGEDriver port](hugedriver.md) joins the two for songs from hUGETracker, and a game with its own player calls the scheduler itself. The driver and the band are for a game that has nothing to play its notes, or no music yet. One fixed song that never changes needs only a music driver, and none of this.
+
 - [Scheduler](#scheduler)
 - [Driver](#driver)
 - [Band](#band)
@@ -9,6 +11,7 @@
 - [Interrupts and banks](#interrupts-and-banks)
 - [Sound effects](#sound-effects)
 - [Cost](#cost)
+- [Compatibility](#compatibility)
 - [Checklist for a game](#checklist-for-a-game)
 - [Troubleshooting](#troubleshooting)
 
@@ -225,7 +228,7 @@ An effect can write its own wave to the wave channel, and the band puts its wave
 | Band, with the driver | 2,424 bytes | 30 bytes |
 | hUGEDriver port | 731 bytes | 11 bytes |
 
-The band and the port need the scheduler too. Measured in an emulator at the original Game Boy's speed, where a frame has 16.7 ms:
+The band and the port need the scheduler too. Measured in [Press Any](https://github.com/thisjustin816/press-any)'s emulator at the original Game Boy's speed, where a frame has 16.7 ms:
 
 | | On average | At most |
 | --- | ---: | ---: |
@@ -236,9 +239,20 @@ The band and the port need the scheduler too. Measured in an emulator at the ori
 
 The band takes longest in the frame that draws the next 16 bars. That is longer than the 1.1 ms in which the screen can be written to, so in a VBlank interrupt it comes after the game's own writes.
 
+## Compatibility
+
+| | Works with |
+| --- | --- |
+| Language | C. There is no version for GB Studio or for a game in assembly. |
+| GBDK-2020 | 4.5.0, which every test uses. The two examples pass their tests with 4.2.0, 4.3.0, and 4.4.0 too. |
+| Tools and examples | Linux on x86-64, with Python 3.9 or newer, Git, and GNU Make. |
+| Consoles | The original Game Boy and the Game Boy Color. The tests play the examples as both in Press Any's emulator, which uses SameBoy 1.0.5. |
+| Music | Up to eight parts that change, each with values from 0 to 255. |
+| hUGEDriver | One melody channel and the level of one instrument table, with [a library that fits the port](hugedriver.md#which-hugedriver). The port doesn't change the tempo or the key. |
+
 ## Checklist for a game
 
-1. The copy in `vendor/segwave` is from one fixed version, and [the build checks it](../README.md#adding-it-to-a-game).
+1. The copy in `vendor/segwave` is from one fixed version, and [the build checks it](updating.md#adding-it).
 2. Every file is compiled with the same `segwave_config.h`, which is outside the copy.
 3. `SEGWAVE_PARTS` counts every part that the game asks for, and `SEGWAVE_FADES` has a bit for each that fades.
 4. In a ROM over 32 KB, `SEGWAVE_CALL` and the bank of every table that the music reads are settled.
