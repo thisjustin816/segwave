@@ -7,6 +7,16 @@
 - A fill is a pattern for the drums that leads into a change.
 - A jingle is a short song that plays once. The first song then comes back where it would have been.
 
+## The game's own hUGEDriver
+
+The port needs two files of hUGEDriver: its library for GBDK, `hUGEDriver.lib` or the object `hUGEDriver.o`, and `hUGEDriver.h`. A game that has hUGEDriver keeps the ones it has. `check_layout.py`, one of the port's files, tells whether the library fits:
+
+```sh
+python3 vendor/segwave/check_layout.py PATH/hUGEDriver.lib
+```
+
+It says nothing when it does. A game without hUGEDriver takes [release 6.1.3](https://github.com/SuperDisk/hUGEDriver/releases/tag/v6.1.3), as the example below does. [Which hUGEDriver](#which-hugedriver) has the versions.
+
 ## Try it on hUGEDriver's own song
 
 hUGEDriver's example song has one backing with two melodies over it, one after the other. Here they become two melodies that the game chooses from, and the arpeggio becomes a layer. With GBDK and `segwave` from [step 2 of Getting started](getting-started.md#2-build-the-examples), in the same folder:
@@ -15,8 +25,11 @@ hUGEDriver's example song has one backing with two melodies over it, one after t
 mkdir huge
 cd huge
 git init
-python3 ../segwave/tools/segwave_pin.py new vendor/segwave ../segwave v0.2 LICENSE src/segwave.c src/segwave.h src/segwave_version.h ports/hugedriver/segwave_huge.c ports/hugedriver/segwave_huge.h ports/hugedriver/check_layout.py ../hUGEDriver/hUGEDriver.lib=vendor/hUGEDriver/lib/hUGEDriver.lib ../hUGEDriver/hUGEDriver.h=vendor/hUGEDriver/include/hUGEDriver.h
-curl -LO https://raw.githubusercontent.com/SuperDisk/hUGEDriver/d6863d29472e1e2fa75e75c3c826cda7e70b0c8e/gbdk_example/src/sample_song.c
+python3 ../segwave/tools/segwave_pin.py new vendor/segwave ../segwave v0.2 LICENSE src/segwave.c src/segwave.h src/segwave_version.h ports/hugedriver/segwave_huge.c ports/hugedriver/segwave_huge.h ports/hugedriver/check_layout.py
+curl -LO https://github.com/SuperDisk/hUGEDriver/releases/download/v6.1.3/hUGEDriver-6.1.3.zip
+echo "587f108681d49104349d8f9ea4db4be5fbeca70b09d66a3037db767b2e1c2c82  hUGEDriver-6.1.3.zip" | sha256sum -c &&
+python3 -m zipfile -e hUGEDriver-6.1.3.zip hUGEDriver
+curl -LO https://raw.githubusercontent.com/SuperDisk/hUGEDriver/v6.1.3/gbdk_example/src/sample_song.c
 ```
 
 The settings:
@@ -79,8 +92,8 @@ void main(void) {
 And the build:
 
 ```sh
-python3 vendor/segwave/check_layout.py vendor/hUGEDriver/hUGEDriver.lib
-"${GBDK_HOME}bin/lcc" -I. -Ivendor/segwave -Ivendor/hUGEDriver -Wl-lvendor/hUGEDriver/hUGEDriver.lib -o huge.gb main.c music.c vendor/segwave/segwave.c vendor/segwave/segwave_huge.c
+python3 vendor/segwave/check_layout.py hUGEDriver/gbdk/hUGEDriver.lib
+"${GBDK_HOME}bin/lcc" -I. -Ivendor/segwave -IhUGEDriver/include -Wl-lhUGEDriver/gbdk/hUGEDriver.lib -o huge.gb main.c music.c vendor/segwave/segwave.c vendor/segwave/segwave_huge.c
 ```
 
 In `huge.gb`, A changes the melody when the next pattern begins. The fill leads into it when A is pressed before the pattern's last 16 rows begin. UP and DOWN fade the arpeggio. The screen stays empty.
@@ -155,6 +168,8 @@ The ticks then need the jingle's bank while `segwave_huge_left` is over 1, and t
 
 ## Which hUGEDriver
 
-The port reaches the driver's own variables at fixed places in its memory, because the driver doesn't export them. It is written and tested for commit `d6863d2`, and `vendor/hUGEDriver` in this repository has the library built from it. Run `check_layout.py` before linking, in every build: it stops with a message when a library keeps its variables elsewhere.
+The port works with hUGEDriver's release 6.1.3 and with its commit `d6863d2`. The tests run with both, and the same song plays the same with each.
 
-The library in hUGEDriver's release 6.1.3 passes that check too, and the game above plays the same with it. The tests cover only `d6863d2`.
+The port reaches the driver's own variables at fixed places in its memory, because the driver doesn't export them. Run `check_layout.py` before linking, in every build: it stops with a message when a library keeps its variables elsewhere.
+
+`vendor/hUGEDriver` in this repository is the copy that SegWave's examples and tests are built with. A game doesn't need it.

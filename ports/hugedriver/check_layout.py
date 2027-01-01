@@ -8,7 +8,7 @@ instructions reads or writes. A variable more, less, of another size, or in anot
 import hashlib, re, sys
 from pathlib import Path
 
-WANT = {"size": 0x64, "hUGE_current_wave": 0x1C, "hUGE_mute_mask": 0x1D, "uses": "171fa0bdc6b7a33e"}        # hUGEDriver d6863d2
+WANT = {"size": 0x64, "hUGE_current_wave": 0x1C, "hUGE_mute_mask": 0x1D, "uses": "171fa0bdc6b7a33e"}        # hUGEDriver 6.1.3 and d6863d2
 
 
 def layout(data):
@@ -29,4 +29,4 @@ def layout(data):
 
 if __name__ == "__main__":
     got = layout(Path(sys.argv[1]).read_bytes())
-    if got != WANT: sys.exit(f"{sys.argv[1]}: this hUGEDriver keeps its variables elsewhere: {got}, not {WANT}. SegWave's port needs the one at commit d6863d2.")
+    if got != WANT: sys.exit(f"{sys.argv[1]}: this hUGEDriver keeps its variables elsewhere: {got}, not {WANT}. SegWave's port needs release 6.1.3 or another with the same layout.")

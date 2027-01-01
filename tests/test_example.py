@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The example's ROM in SameBoy, on both kinds of Game Boy: python3 tests/test_example.py [dmg|cgb|faults]"""
-import random, sys
+"""The example's ROM in SameBoy, on both kinds of Game Boy: python3 tests/test_example.py [dmg|cgb|faults|6.1.3]"""
+import hashlib, http.client, io, random, sys, urllib.request, zipfile
 from pathlib import Path
 import gb, checks, huge_checks
 
@@ -141,14 +141,15 @@ FAULTS = {
 }
 
 
-def variant(edits):
-    """A build of the example with (file, old, new) put in."""
+def variant(edits, files={}):
+    """A build of the example with (file, old, new) put in, and whole files in place of its own."""
     import shutil, subprocess, tempfile
     root, d = ROM.parent.parent.parent, Path(tempfile.mkdtemp())
     for part in ("src", "ports", "vendor", "example"): shutil.copytree(root / part, d / part, ignore=shutil.ignore_patterns("obj", "build"))
     for file, a, b in edits:
         text = (d / file).read_text(); assert a in text, (file, a)
         (d / file).write_text(text.replace(a, b, 1))
+    for file, data in files.items(): assert (d / file).exists(), file; (d / file).write_bytes(data)
     subprocess.run(["make", "-C", d / "example"], check=True, capture_output=True)
     return d / "example/build/segwave.gb"
 
@@ -162,6 +163,30 @@ def short_fill(rom):
     g.stub("segwave_near"); g.poke(g.at("segwave") + 4, 3); g.tick(60)
     p = Port(g, g.state()); p.lead = 8
     return "half a bar's warning: " + huge_checks.check_schedule(p, 1700, range(3), layer=False, hushed=(0xFF17,))
+
+
+RELEASE = "https://github.com/SuperDisk/hUGEDriver/releases/download/v6.1.3/hUGEDriver-6.1.3.zip"
+RELEASE_SHA256 = "587f108681d49104349d8f9ea4db4be5fbeca70b09d66a3037db767b2e1c2c82"
+
+
+def release():
+    """hUGEDriver 6.1.3's library and header, in the places that the example has for its own."""
+    kept = gb.CACHE / "hUGEDriver-6.1.3.zip"
+    if not kept.exists():
+        try: data = urllib.request.urlopen(RELEASE, timeout=60).read()
+        except (OSError, http.client.IncompleteRead) as e: sys.exit(f"6.1.3: NOT tested, because {RELEASE} can't be downloaded: {e}")
+        kept.write_bytes(data)
+    data = kept.read_bytes()
+    if hashlib.sha256(data).hexdigest() != RELEASE_SHA256: kept.unlink(); sys.exit(f"6.1.3: NOT tested, because {RELEASE} is another file than the one named here")
+    files = zipfile.ZipFile(io.BytesIO(data))
+    return {"vendor/hUGEDriver/lib/hUGEDriver.lib": files.read("gbdk/hUGEDriver.lib"), "vendor/hUGEDriver/include/hUGEDriver.h": files.read("include/hUGEDriver.h")}
+
+
+def heard(rom, color, frames=3000):
+    """Every write to the sound registers while the same buttons are pressed."""
+    g = gb.Game(rom, color=color, bounce=False); g.tick(200); g.writes(); r = random.Random(3)
+    for _ in range(frames // 12): g.keys = {r.choice(("left", "right", "right", "a", "b", "select", "start"))}; g.tick(4); g.keys = set(); g.tick(8)
+    return [w[:3] for w in g.writes()]
 
 
 def fault(name):
@@ -178,6 +203,16 @@ if __name__ == "__main__":
         from concurrent.futures import ProcessPoolExecutor
         with ProcessPoolExecutor(3) as pool: said = list(pool.map(fault, FAULTS))
         print(*said, sep="\n"); sys.exit(any(x.startswith("MISSED") for x in said))
+    if sys.argv[1:] == ["6.1.3"]:
+        rom = variant([], release())
+        assert rom.read_bytes() != ROM.read_bytes(), "the release's library wasn't linked"
+        for color in (False, True):
+            kind = "cgb" if color else "dmg"
+            for line in test(rom, color): print(f"6.1.3, {kind}: {line}")
+            own, other = heard(ROM, color), heard(rom, color)
+            assert len(own) > 500 and own == other, "it plays otherwise than the example"
+            print(f"6.1.3, {kind}: the same {len(own)} writes as the example's own hUGEDriver")
+        sys.exit()
     for kind in sys.argv[1:] or ("dmg", "cgb"):
         for line in test(ROM, kind == "cgb"): print(f"{kind}: {line}")
     print(short_fill(variant([SHORT_LEAD])))
