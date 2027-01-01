@@ -32,7 +32,7 @@ segwave_ask(DRUMS, 1u, SEGWAVE_BAR);        /* fuller drums from the next bar */
 segwave_near(LAYER, distance);              /* louder as the number gets smaller */
 ```
 
-- Each part waits for its own boundary: `SEGWAVE_STEP`, `SEGWAVE_BEAT`, `SEGWAVE_BAR`, or `SEGWAVE_PHRASE`. Several can wait at once. When a part is asked for more than once before then, the last value plays.
+- Each part waits for its own boundary: `SEGWAVE_STEP`, `SEGWAVE_BEAT`, `SEGWAVE_BAR`, or `SEGWAVE_PHRASE`. Several can wait at once. When a part is asked for more than once before then, the last ask counts, with its value and its boundary.
 - A part whose bit is in `SEGWAVE_FADES` goes up or down by one at each boundary until it is there. Without the setting, that is part 1.
 - `segwave_near(part, distance)` turns a number from 0 to 255 into a level from 0 to 3. The edges are 72, 48, and 24, and the level drops again only 8 past an edge, so a value that wavers there doesn't make the layer flicker. The number can be a distance or anything else, such as the health that is left. `SEGWAVE_LOUDEST`, `SEGWAVE_EDGES`, and `SEGWAVE_MARGIN` change these numbers, and `SEGWAVE_FADE` the boundary, which is the beat.
 - `segwave_coming` has a bit for each part that changes when the current bar ends, so that a drum fill can lead into it. It is set as the bar begins. An ask that comes later than that still changes on time, with no warning and so without a fill. `SEGWAVE_LEAD` sets another length in steps, a power of two, or 0 for no warnings.
@@ -54,19 +54,26 @@ Call it on steps that pass unheard too, as while a screen loads. Otherwise a cha
 
 File: `src/segwave_driver.h`, for a game that works out its own notes and wants ready-made ways to play them
 
-Include it in the one `.c` file that plays the music, after `gb/gb.h`. It has pulse notes, a bass and a held note that move to a new pitch without a click, a drum body on the wave channel under the noise, and a clock with swing. When a frame comes late, the clock keeps the beat.
+Include it in the one `.c` file that plays the music, after `gb/gb.h`. It has pulse notes, a bass and a held note that move to a new pitch without a click, a drum body on the wave channel under the noise, and a clock with swing.
 
 ```c
 static void music(void) {                                           /* once a frame */
     segwave_drums_tick(busy);
     if (!segwave_frame) {                                           /* a step begins */
         uint8_t changed = segwave_step((uint8_t)((bar & 3u) << 4u | segwave_at));
-        /* the step's notes: segwave_strike1(), segwave_strike2(), segwave_noise(), segwave_thump() */
+        if (kicks & segwave_bits[segwave_at]) {                     /* the step's notes, where no effect has the channel */
+            if (!(busy & SEGWAVE_WAVE)) segwave_thump(1040u, 0x40u);
+            if (!(busy & SEGWAVE_NOISE)) segwave_noise(0x61u, 0x67u);
+        }
     }
     segwave_bass(bass, 0x60u, busy);                                /* every frame, with the note that it holds */
     if (segwave_advance() == SEGWAVE_BAR_ENDED) ++bar;
 }
 ```
+
+`busy` says which channels a sound effect has now. `segwave_thump()` and `segwave_noise()` don't take it, and neither do `segwave_strike1()` and `segwave_strike2()` for the pulse channels, so the game looks before it calls them. [Sound effects](#sound-effects) has the whole list.
+
+The clock counts calls and knows nothing of the time between them, so a missed call makes the music late. Call `music()` from an interrupt, or from a main loop once for each frame that has passed. Only the band's tick takes a number of frames and catches up by itself.
 
 An even step lasts 7 frames and an odd one 5, which swings. `SEGWAVE_LONG` and `SEGWAVE_SHORT` change that. The bass and the drum body need a wave in the wave channel first: define `SEGWAVE_USE_WAVE` in `segwave_config.h` and call `segwave_wave(segwave_saw)` once. `SEGWAVE_USE_HOLD` adds the held note on pulse 1. A game with a clock of its own defines `SEGWAVE_NO_CLOCK`.
 
@@ -139,18 +146,37 @@ CRITICAL { segwave_events |= 1u << FOUND_KEY; }      /* an accent, when its chan
 CRITICAL { SEGWAVE_ASK_ENDING(WON, 240u); }          /* the last phrase, over within 240 frames */
 ```
 
-The main loop does that. `CRITICAL` keeps the music's interrupt out while the two lines write, as [the table below](#interrupts-and-banks) says. The code that plays the music does this once a frame:
+The main loop does that. `CRITICAL` keeps the music's interrupt out while the two lines write, as [the table below](#interrupts-and-banks) says. The game also has the notes, in two tables, and strikes them in the code that plays the music. Here that is the band, and a sound effect may take pulse 1, which is the accents' channel too:
 
 ```c
-uint8_t note = segwave_moment(busy & SEGWAVE_PULSE1);
-if (note < SEGWAVE_TIE) segwave_strike1(keys[note], 0x40u, 0x82u);
+static const uint16_t keys[] = { 1798u, 1849u, 1881u, 1923u };      /* C5, E5, G5, and C6, which the tables count from 0 */
+const uint8_t segwave_accents[][SEGWAVE_ACCENT_NOTES] = { { 0u, 2u, SEGWAVE_REST }, { 1u, 2u, 3u } };
+const uint8_t segwave_endings[][SEGWAVE_ENDING_NOTES] = { { 3u, 2u, 1u, SEGWAVE_TIE, 0u, SEGWAVE_TIE, SEGWAVE_REST, SEGWAVE_REST } };
+
+static volatile uint8_t effect;                                     /* the frames left of a sound effect on pulse 1 */
+
+static void music(void) {                                           /* once a frame */
+    uint8_t note, was = segwave_ending, busy = 0u;
+    if (effect && !--effect) segwave_stop1();
+    if (effect) busy = SEGWAVE_PULSE1;
+    note = segwave_moment(busy & SEGWAVE_PULSE1);
+    if (segwave_ending != was) segwave_silence(busy);               /* the last phrase begins, or is over */
+    if (!(busy & SEGWAVE_PULSE1)) {
+        if (note < SEGWAVE_TIE) segwave_strike1(keys[note], 0x40u, 0x84u);
+        else if (note == SEGWAVE_REST) segwave_stop1();             /* SEGWAVE_TIE is nothing new */
+    }
+    if (segwave_accent) busy |= SEGWAVE_PULSE1;                     /* the music leaves the accent its channel */
+    if (segwave_ending < SEGWAVE_PLAYING) segwave_band_tick(1u, busy);      /* and stops for the last phrase */
+}
 ```
 
-The game decides what its events are and writes the notes, in the tables `segwave_accents` and `segwave_endings`. [The band's example](../example/band/src/main.c) has both.
+With another player, its tick takes the place of the band's in the last line. [The band's example](../example/band/src/main.c) is a whole game with both tables.
 
 - When several events wait at once, the one with the highest number is heard and the others are dropped.
 - While a sound effect has the accents' channel, an event waits for it, and an accent that was playing goes on afterward.
-- An ending waits for the accents before it. The game gives it a limit in frames, so it is over in time even if it never got to play, and `segwave_ending` then reads `SEGWAVE_ENDED`.
+- In the table of accents, `SEGWAVE_REST` ends one early. Nothing silences an accent's last note, so its envelope has to fade, as 0x84 does.
+- An ending waits for the accents before it. It doesn't wait for a sound effect, and a note that comes due under one isn't heard.
+- The game gives an ending a limit in frames, so it is over in time even if it never got to play. `segwave_ending` then reads `SEGWAVE_ENDED`, and the music stays silent until the game calls `SEGWAVE_MOMENTS_CLEAR()` and starts its player again, both in one `CRITICAL { }`.
 - The number of notes and their length are settings. An ending's notes last 2 frames or more.
 - A game that uses moments without the scheduler defines `SEGWAVE_MOMENTS_ALONE` in `segwave_config.h`, for [the marker](marker.md).
 
@@ -172,7 +198,17 @@ An interrupt can come while any bank is mapped. So code that plays music from an
 
 ## Sound effects
 
-Every call of the driver and the band takes the channels that a sound effect has now: `SEGWAVE_PULSE1`, `SEGWAVE_PULSE2`, `SEGWAVE_WAVE`, and `SEGWAVE_NOISE`, added together, or 0 for none. They leave those channels alone. Held notes start again when a channel is free, and other notes come back with the next one. The scheduler doesn't touch the sound at all.
+`busy` says which channels a sound effect has now: `SEGWAVE_PULSE1`, `SEGWAVE_PULSE2`, `SEGWAVE_WAVE`, and `SEGWAVE_NOISE`, added together, or 0 for none.
+
+| Call | What it does |
+| --- | --- |
+| `segwave_band_start()`, `segwave_band_tick()`, `segwave_silence()`, `segwave_drums_tick()`, `segwave_bass()`, `segwave_hold()` | Takes `busy`, and leaves those channels alone |
+| `segwave_strike1()`, `segwave_stop1()` | Writes to pulse 1 at once |
+| `segwave_strike2()`, `segwave_stop2()` | Writes to pulse 2 at once |
+| `segwave_thump()`, `segwave_wave()` | Writes to the wave channel at once |
+| `segwave_noise()` | Writes to the noise channel at once |
+
+When the music calls one that writes at once, the game first checks that `busy` doesn't have that channel. The band does that by itself. Held notes start again when a channel is free, and other notes come back with the next one. The scheduler doesn't touch the sound at all.
 
 An effect on a pulse or noise channel ends with its channel silent, as the one above does with `segwave_stop2()`.
 
@@ -230,6 +266,6 @@ The band takes longest in the frame that draws the next 16 bars. That is longer 
 | Changes come at the wrong place in the music | The position has to be 0 where the phrase begins. |
 | A change comes without a fill | The ask came after the bar before the change had begun. Ask earlier, or make `SEGWAVE_LEAD` shorter. |
 | A value climbs one by one where it should jump, or jumps where it should fade | `SEGWAVE_FADES` has the wrong bits. Without it, part 1 fades. |
-| Music cuts a sound effect off | The tick wasn't given the effect's channel. |
+| Music cuts a sound effect off | The tick wasn't given the effect's channel, or the game called `segwave_strike1()` or another call that writes at once: see [Sound effects](#sound-effects). |
 | The bass sounds wrong after an effect | The effect left its own wave behind: see [Sound effects](#sound-effects). |
 | It works as a 32 KB ROM and crashes as a larger one | The music's code or a table isn't mapped when the interrupt comes: see [Interrupts and banks](#interrupts-and-banks). |

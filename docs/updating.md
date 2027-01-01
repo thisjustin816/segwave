@@ -8,7 +8,7 @@ A game keeps a copy of the SegWave files it uses, pinned to one commit. [The REA
 
 `PLACE=PATH` puts a file somewhere else, in the copy's folder or in a folder of its own beside it, such as `../hUGEDriver/lib/hUGEDriver.lib`. Those folders are only for the copy. The tool looks at every place before it writes anything. It refuses a path that leads anywhere else, a link, and a folder that already has files in it.
 
-The game's own `segwave_config.h`, songs, and styles belong outside the copy. Make every change to these files in SegWave itself, or in a fork of it.
+The game's own `segwave_config.h`, songs, and styles belong outside the copy, and are edited in the game. Leave the copied files as they are: a change to one of them goes into SegWave itself, or into a fork of it, and comes to the game with an update.
 
 Name a release, such as `v0.2`, or an exact commit. The lock has the commit either way. The version in `segwave_version.h` isn't enough to go by, because every commit between two releases has the same one.
 

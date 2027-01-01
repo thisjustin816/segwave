@@ -115,9 +115,9 @@ Further parts are the game's own. `segwave_step()` runs inside the tick, so the 
 
 ## Jingles
 
-`CRITICAL { segwave_huge_jingle(&song, frames); }` plays a short song once, for that many frames. The first song keeps counting unheard and comes back on the row it would have reached, with the latest melody and level. Every other part is then in force at once too, without waiting for its boundary. Keep a value that must not skip its wait, such as which music plays next, out of the parts.
+`CRITICAL { segwave_huge_jingle(&song, frames); }` plays a short song. Set `frames` to one more than the ticks that the song takes, because the last frame plays nothing of it. A song of one pattern at 4 frames a row takes 256 ticks, so the number is 257. The first song keeps counting unheard and comes back on the row it would have reached, with the latest melody and level. Every other part is then in force at once too, without waiting for its boundary. Keep a value that must not skip its wait, such as which music plays next, out of the parts.
 
-The count is right for a song with one tempo that plays its order from start to end. It doesn't follow jumps, breaks, or tempo changes in the patterns.
+The first song's place is right if it has one tempo and plays its order from start to end. The port doesn't follow jumps, breaks, or tempo changes in the patterns.
 
 ## Sound effects
 
@@ -136,7 +136,22 @@ static void music(void) NONBANKED {
 }
 ```
 
-`segwave_huge_start()` needs the song's bank mapped too. A jingle in yet another bank needs its own while `segwave_huge_left` is over 1, and the song's from the tick on which it is 1.
+`segwave_huge_start()` reads the song too, and `segwave_huge_jingle()` the jingle, so each needs that bank mapped while it runs. For a jingle called `won` in bank 3:
+
+```c
+static void play_won(void) NONBANKED {
+    uint8_t bank = CURRENT_BANK;
+    SWITCH_ROM(3u);
+    CRITICAL { segwave_huge_jingle(&won, 257u); }
+    SWITCH_ROM(bank);
+}
+```
+
+The ticks then need the jingle's bank while `segwave_huge_left` is over 1, and the song's from the tick on which it is 1. In `music()`, the line that maps the song's bank becomes:
+
+```c
+    SWITCH_ROM(segwave_huge_left > 1u ? 3u : 2u);
+```
 
 ## Which hUGEDriver
 

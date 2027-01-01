@@ -128,7 +128,7 @@ Open `mygame.gb`. The screen stays empty. A tune plays alone. Hold UP: the accom
 Every game with SegWave has the same four pieces:
 
 1. `segwave_config.h` says how many parts the music has. They are numbered from zero, so the last number is one less than `SEGWAVE_PARTS`. A higher one overwrites other memory, and nothing warns about it.
-2. The main loop says what it wants with `segwave_ask()`, as often as it likes. Asking for the same value again changes nothing.
+2. The main loop says what it wants with `segwave_ask()`, as often as it likes. Asking again for the same value at the same boundary changes nothing. Another value or another boundary replaces the one that waits.
 3. The player calls `segwave_step()` once at the start of each step, before the step's notes, with the step's number in the phrase. That number is how SegWave knows where the beats, bars, and phrases are.
 4. The player reads `segwave[part].now`, or looks at the bits that `segwave_step()` returns to see which parts just changed.
 
