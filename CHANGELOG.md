@@ -15,7 +15,7 @@ The first public release, under the MIT license.
 
 [From 0.1 to 0.2](docs/updating.md#from-01-to-02) has the names that changed.
 
-The README in the `v0.2` tag has a sample with three parts that leaves out their setting. With the default of two, the third part overwrites other memory. Set `SEGWAVE_PARTS` to 3 for that sample, as in [the guide](docs/guide.md#scheduler).
+The README in the `v0.2` tag has a sample with three parts that leaves out their setting. With the default of two, the third part overwrites other memory. For that sample, set `SEGWAVE_PARTS` to `3u` and `SEGWAVE_FADES` to `4u`, so that the layer fades and the drums don't, as in [the guide](docs/guide.md#scheduler).
 
 ## 0.1
 
