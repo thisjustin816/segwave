@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/segwave_pin.py and README.md's lines for a Makefile, on a copy in a made-up game: python3 tests/test_pin.py"""
+"""tools/segwave_pin.py and docs/updating.md's lines for a Makefile, on a copy in a made-up game: python3 tests/test_pin.py"""
 import hashlib, os, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -92,8 +92,8 @@ if __name__ == "__main__":
     (game / "src").mkdir(parents=True); (game / "src/own.h").write_text("the game's own\n"); subprocess.run(["git", "init", "-q", game], check=True)
     fresh = source / "tools/segwave_pin.py"
 
-    # README.md's lines, and an object that would show that something was compiled
-    lines = re.search(r"```make\n(.*?)```", (ROOT / "README.md").read_text(), re.S)[1]
+    # docs/updating.md's lines, and an object that would show that something was compiled
+    lines = re.search(r"```make\n(.*?)```", (ROOT / "docs/updating.md").read_text(), re.S)[1]
     def makefile(said):
         pin = re.search(r"^SEGWAVE_PIN := [0-9a-f]{64}$", said, re.M)[0]
         (game / "Makefile").write_text("OBJECTS := a.o\nall: $(OBJECTS)\na.o:\n\techo compiled\n" + re.sub(r"^SEGWAVE_PIN := .*$", pin, lines, flags=re.M))
