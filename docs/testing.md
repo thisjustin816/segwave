@@ -57,6 +57,7 @@ Some tests run SegWave's C code on the computer. The emulator tests play ROMs in
 - `python3 tests/test_moments.py` runs accents and endings on this computer against a model of the rules.
 - `python3 tests/test_band.py` runs the band and the driver on this computer, then in SameBoy on both kinds of Game Boy, and compares every write to the sound registers.
 - `python3 tests/test_example.py` drives the hUGEDriver example in SameBoy and compares each run with one where nothing was asked.
+- `python3 tests/test_example.py 6.1.3` does the same with the library and header of hUGEDriver's release 6.1.3, and compares every write to the sound registers with the example's own. It downloads the release once into `~/.cache/segwave`, checks its SHA-256, and stops with an error when it can't.
 - `python3 tests/test_layout.py` checks that a hUGEDriver with another memory layout stops the build, also when it takes the place of the right one after a build.
 - `python3 tests/test_marker.py` checks the marker in 15 builds and against `tests/marker/samples.json`, and compares the builds with the ROMs in `tests/marker/roms`. Given ROMs or folders, it lists the ROMs that have one.
 - `python3 tests/test_pin.py` checks that `segwave_pin.py` and the build lines in [Adding it](updating.md#adding-it) refuse every kind of damaged copy, that a refused copy writes nothing, and that an update works. It makes a game in the temporary folder, and fails when a folder above that one is a Git repository. Then give it another one, as in `TMPDIR=/dev/shm python3 tests/test_pin.py`.
