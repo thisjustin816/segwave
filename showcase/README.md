@@ -16,7 +16,7 @@ After 40 seconds without a button the cartridge plays itself, with the same move
 | Word | What the ball does there | Part of SegWave | Music |
 | --- | --- | --- | --- |
 | segwave | It hops along the name. | hUGEDriver port | A song from `music/make_songs.py` |
-| who | The letter it lands on sings its own melody from the next two-bar line, after a drum fill. | Scheduler: a value at a boundary, and the warning before it | The same song |
+| who | The letter it lands on sings its own melody from the next two-bar line. A drum fill leads into it when there is a bar's warning. | Scheduler: a value at a boundary, and the warning before it | The same song |
 | near | The closer it comes to the middle, the more the word grows and the more of a harp joins in. | Scheduler: `segwave_near()`, a level a beat | A slower song |
 | run | A ring chases it. The word leans and the bass, drums, and arpeggio fill up as the ring closes in. A high hop goes over it. | Scheduler and the driver alone, with no song | The chase in `src/music.c` |
 | ? ! . | It is the dot. Under the first mark it asks a question, and under the second it sets off a fanfare. Where it stops after them, it is a full stop and the music ends, until it moves again. | Moments, and the port's jingle | A march |
@@ -31,7 +31,7 @@ The music changes over on a half bar when the line reaches the next word. The so
 
 ## Tests
 
-`python3 tests/all.py build/segwave-showcase.gbc` runs all of them on both consoles in Press Any's emulator, as the tests in `../tests` do. It also runs each one with a fault planted in it, which has to be found. Run alone, each takes the ROM first and `dmg` for the original Game Boy. The setup is in [the main README](../README.md#setup-for-the-tests).
+`python3 tests/all.py build/segwave-showcase.gbc` runs all of them on both consoles in Press Any's emulator, as the tests in `../tests` do. It also runs each one with a fault planted in it, which has to be found. Run alone, each takes the ROM first and `dmg` for the original Game Boy. The setup is on [the page about testing](../docs/testing.md#setup-for-the-tests).
 
 A check that passed on the same ROM isn't run again. After a change to Press Any, SameBoy, clang, or RGBDS, empty `~/.cache/segwave` and run `python3 tests/all.py build/segwave-showcase.gbc again` in this folder, which runs the 82 checks and the 13 planted faults again.
 
