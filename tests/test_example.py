@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The example's ROM in SameBoy, on both kinds of Game Boy: python3 tests/test_example.py [dmg|cgb|faults|6.1.3]"""
-import hashlib, io, random, sys, urllib.request, zipfile
+import hashlib, http.client, io, random, sys, urllib.request, zipfile
 from pathlib import Path
 import gb, checks, huge_checks
 
@@ -174,7 +174,7 @@ def release():
     kept = gb.CACHE / "hUGEDriver-6.1.3.zip"
     if not kept.exists():
         try: data = urllib.request.urlopen(RELEASE, timeout=60).read()
-        except OSError as e: sys.exit(f"6.1.3: NOT tested, because {RELEASE} can't be downloaded: {e}")
+        except (OSError, http.client.IncompleteRead) as e: sys.exit(f"6.1.3: NOT tested, because {RELEASE} can't be downloaded: {e}")
         kept.write_bytes(data)
     data = kept.read_bytes()
     if hashlib.sha256(data).hexdigest() != RELEASE_SHA256: kept.unlink(); sys.exit(f"6.1.3: NOT tested, because {RELEASE} is another file than the one named here")

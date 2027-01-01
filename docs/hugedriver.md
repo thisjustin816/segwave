@@ -27,7 +27,7 @@ cd huge
 git init
 python3 ../segwave/tools/segwave_pin.py new vendor/segwave ../segwave v0.2 LICENSE src/segwave.c src/segwave.h src/segwave_version.h ports/hugedriver/segwave_huge.c ports/hugedriver/segwave_huge.h ports/hugedriver/check_layout.py
 curl -LO https://github.com/SuperDisk/hUGEDriver/releases/download/v6.1.3/hUGEDriver-6.1.3.zip
-echo "587f108681d49104349d8f9ea4db4be5fbeca70b09d66a3037db767b2e1c2c82  hUGEDriver-6.1.3.zip" | sha256sum -c
+echo "587f108681d49104349d8f9ea4db4be5fbeca70b09d66a3037db767b2e1c2c82  hUGEDriver-6.1.3.zip" | sha256sum -c &&
 python3 -m zipfile -e hUGEDriver-6.1.3.zip hUGEDriver
 curl -LO https://raw.githubusercontent.com/SuperDisk/hUGEDriver/v6.1.3/gbdk_example/src/sample_song.c
 ```
