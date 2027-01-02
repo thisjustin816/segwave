@@ -42,7 +42,7 @@ make -C segwave/example GBDK_HOME=/opt/gbdk/
 
 `GBDK_HOME` is GBDK's folder, with a slash at the end. Open `segwave/example/build/segwave.gb` in an emulator, and hold RIGHT to walk to the harp. Press SELECT for another melody at the next phrase.
 
-[Getting started](docs/getting-started.md) goes on from there to a first game of under 50 lines.
+Use the library and examples from v0.2. Its README has older instructions. Follow [Getting started on main](https://github.com/thisjustin816/segwave/blob/main/docs/getting-started.md) to build a first game in under 50 lines.
 
 ## Choose a starting point
 

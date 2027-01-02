@@ -26,6 +26,8 @@ make -C segwave/example/band
 
 `GBDK_HOME` needs the slash at its end. With GBDK already installed, leave out the first two lines and set `GBDK_HOME` to its folder. Git says that the clone has a detached HEAD, which is right for a fixed version.
 
+Keep this guide open as you work. It isn't in the v0.2 checkout.
+
 The two ROMs are `segwave/example/build/segwave.gb` and `segwave/example/band/build/band.gb`. Each lists its buttons on the screen.
 
 | In `segwave.gb` | |

@@ -9,13 +9,15 @@
 
 ## The game's own hUGEDriver
 
-The port needs two files of hUGEDriver: its library for GBDK, `hUGEDriver.lib` or the object `hUGEDriver.o`, and `hUGEDriver.h`. A game that has hUGEDriver keeps the ones it has. `check_layout.py`, one of the port's files, tells whether the library fits:
+The port needs `hUGEDriver.h` and either `hUGEDriver.lib` or `hUGEDriver.o` for GBDK. To check the driver your game already uses, start in the folder that contains the [SegWave checkout](getting-started.md#2-build-the-examples). Replace `PATH/hUGEDriver.lib` with the path to your library or object file.
 
 ```sh
-python3 vendor/segwave/check_layout.py PATH/hUGEDriver.lib
+python3 segwave/ports/hugedriver/check_layout.py PATH/hUGEDriver.lib
 ```
 
-It says nothing when it does. A game without hUGEDriver takes [release 6.1.3](https://github.com/SuperDisk/hUGEDriver/releases/tag/v6.1.3), as the example below does. [Which hUGEDriver](#which-hugedriver) has the versions.
+The check prints nothing on success. After you copy the port into your game, run `vendor/segwave/check_layout.py` with Python 3 before linking, as shown below.
+
+If you need hUGEDriver, use [release 6.1.3](https://github.com/SuperDisk/hUGEDriver/releases/tag/v6.1.3), as the example below does. [Which hUGEDriver](#which-hugedriver) has the versions.
 
 ## Try it on hUGEDriver's own song
 
